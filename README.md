@@ -12,6 +12,8 @@ pinned: false
 
 Takes a document and returns flashcards.
 
+**Live:** https://huggingface.co/spaces/Praveen1401/flashcard-app
+
 **Status: skeleton.** The page, the endpoint and the deployment are real. The
 cards are hard-coded. The extraction logic is being migrated in one piece at a
 time — see [MIGRATION.md](./MIGRATION.md).
