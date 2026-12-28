@@ -20,14 +20,9 @@ from fastapi import FastAPI, Form
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
+from schema import L1Card
+
 app = FastAPI(title="flashcard-app", version="0.1.0")
-
-
-class Card(BaseModel):
-    """One flashcard. Replaced by the migrated schema in step 1."""
-
-    question: str
-    answer: str
 
 
 class Extraction(BaseModel):
@@ -39,20 +34,32 @@ class Extraction(BaseModel):
     """
 
     stub: bool
-    cards: list[Card]
+    cards: list[L1Card]
 
 
 _STUB_CARDS = [
-    Card(
+    L1Card(
         question="What does this app do?",
-        answer="Takes a document and returns flashcards. Not yet — this is a stub.",
+        topic="flashcard-app",
+        difficulty="easy",
+        grading_type="factual",
+        card_type="standard",
+        answer={
+            "brief": "Takes a document and returns flashcards. Not yet — this is a stub."
+        },
     ),
-    Card(
+    L1Card(
         question="Why is it deployed before it works?",
-        answer=(
-            "So the deployment is solved while it is small, and every feature "
-            "after this is tested on the live link rather than on a laptop."
-        ),
+        topic="flashcard-app",
+        difficulty="easy",
+        grading_type="conceptual",
+        card_type="standard",
+        answer={
+            "brief": (
+                "So the deployment is solved while it is small, and every feature "
+                "after this is tested on the live link rather than on a laptop."
+            )
+        },
     ),
 ]
 
@@ -102,7 +109,7 @@ def _render(result: Extraction | None) -> str:
     if result is None:
         return _PAGE.format(results="")
     cards = "".join(
-        f'<div class="card"><div class="q">{c.question}</div><div>{c.answer}</div></div>'
+        f'<div class="card"><div class="q">{c.question}</div><div>{c.answer.brief}</div></div>'
         for c in result.cards
     )
     banner = "<p><em>stub output</em></p>" if result.stub else ""
