@@ -1,0 +1,7 @@
+# Keeps the build context small and stops local junk reaching the image.
+.venv/
+__pycache__/
+*.py[cod]
+.git/
+.env
+.DS_Store
