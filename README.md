@@ -1,3 +1,13 @@
+---
+title: flashcard-app
+emoji: 🗂️
+colorFrom: yellow
+colorTo: gray
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # flashcard-app
 
 Takes a document and returns flashcards.
