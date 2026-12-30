@@ -35,10 +35,26 @@ WORKDIR /app
 # set. It is the surprising one.
 COPY --chown=user requirements.txt .
 
+# torch first, and from PyTorch's CPU index rather than PyPI.
+#
+# The PyPI wheel bundles CUDA libraries - several GB of GPU driver code that
+# cannot run here, because this Space has no GPU. The cpu index serves the
+# same torch without them. This is the single biggest thing keeping the image
+# down, and it is a separate layer so that editing requirements.txt below does
+# not re-download it.
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
 # Installed at BUILD time, so the running container starts with them present.
 # --no-cache-dir skips pip's download cache, which would otherwise be baked
 # into the image and never used again.
+#
+# pip sees the torch above already satisfies docling's requirement and leaves
+# it alone - the CPU build is what gets used.
 RUN pip install --no-cache-dir --upgrade -r requirements.txt
+
+# Where the downloaded tokenizer table is kept. The files themselves are
+# fetched at startup, by app/warmup.py.
+ENV TIKTOKEN_CACHE_DIR=/home/user/.cache/tiktoken
 
 # Now the code. Anything matched by .dockerignore is skipped.
 COPY --chown=user . .

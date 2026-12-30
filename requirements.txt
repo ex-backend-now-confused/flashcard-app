@@ -2,3 +2,23 @@ fastapi>=0.115
 uvicorn[standard]>=0.32
 pydantic>=2.0
 python-multipart>=0.0.9   # FastAPI needs this to read Form() fields
+
+# Document parsing and chunking.
+#
+# docling-slim with chosen extras rather than `docling`, which is
+# docling-slim[standard] and additionally pulls OCR engines this does not use.
+#
+# models-local and format-pdf-docling are what make PDF work: a PDF has no
+# headings in its bytes, only glyphs at coordinates, so reading order and
+# structure are recovered by a layout model. That model needs torch, which is
+# the bulk of the image. Every other format listed here parses without it.
+#
+# feat-ocr-rapidocr-onnx reads text out of images, which is what a photo of a
+# page or a scanned PDF is. The -onnx variant, not the plain one: RapidOCR's
+# torch weights are legacy .pth pickles that PyTorch 2.6+ refuses to load
+# under weights_only=True. onnxruntime costs ~45 MB and loads .onnx files.
+docling-slim[convert-core,feat-chunking,models-local,feat-ocr-rapidocr-onnx,format-pdf-docling,format-markdown,format-docx,format-pptx,format-html,format-xlsx,format-latex]>=2.159
+
+# The token counter the chunker budgets with. Matches the extraction model, so
+# a chunk that fits here fits the prompt.
+tiktoken>=0.8
