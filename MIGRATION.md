@@ -152,6 +152,26 @@ a migration that improves as it goes is a rewrite, and a rewrite misses dates.
 
 ## Backlog — ideas noticed while migrating, not acted on
 
+### Deferred from the first extraction build, deliberately
+
+Neither belongs in the version that proves the chain works. Both are real
+needs once it does, and both existed in the old repo already.
+
+**1 · Caching extraction results.** Same chunk, same prompt version, same
+model gives the same call twice — once while developing, once per re-run of
+an eval. ⭐ **The key is already there: `Chunk.chunk_id` is a content hash,**
+so a cache key is `chunk_id + prompt version + model`. The old repo did this
+in `extract/cache.py` keyed on a hash of the unit text. ⚠ **Trigger: the
+first time a document is re-extracted during development.**
+
+**2 · Concurrency across chunks.** Extraction is one call per chunk, run one
+after another, and the work is I/O-bound. ⭐ **Measured on the rag-pipeline
+benchmark: 10 workers gave about 10x throughput for 2.5% added per-call
+latency.** ⚠ **Trigger: the first document whose extraction takes longer
+than a person will wait.** ☑ Watch the provider rate limit, which is the
+real ceiling rather than the worker count.
+
+
 ### ⭐⭐⭐ Two metrics that would survive non-determinism better than what exists
 
 ⚠ **Noticed while deciding how to compare chunkers.** Not built, logged.
