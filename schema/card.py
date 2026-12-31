@@ -6,7 +6,7 @@ L2Cards hold a list of them, and are what a model call is asked to return.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from schema.answer import L1Answer, L2Answer
 from schema.base import CardBase
@@ -17,11 +17,23 @@ class L1Card(CardBase):
 
     answer: L1Answer
 
+    @computed_field
+    @property
+    def level(self) -> int:
+        """1. Derived from the class, so it cannot disagree with the answer."""
+        return 1
+
 
 class L2Card(CardBase):
     """A card answered by a cue plus a paragraph."""
 
     answer: L2Answer
+
+    @computed_field
+    @property
+    def level(self) -> int:
+        """2. Derived from the class, so it cannot disagree with the answer."""
+        return 2
 
 
 class L1Cards(BaseModel):
