@@ -1,6 +1,13 @@
-"""Project settings: values chosen once and read from several places."""
+"""Project settings: values chosen once and read from several places.
+
+Values only. The labels they use are in config/density.py; the rules about
+what they are allowed to be are in config/validation.py, which runs when the
+package is imported.
+"""
 
 from __future__ import annotations
+
+from config.density import Density
 
 # --- Models ---------------------------------------------------------------
 
@@ -33,3 +40,22 @@ OCR_MODEL_SIZE = "small"
 
 # Languages to recognise, as BCP-47 codes.
 OCR_LANGUAGES = ["en"]
+
+# --- Chunking -------------------------------------------------------------
+
+# Largest chunk, counted with TOKENIZER_MODEL's tokenizer, so a chunk that
+# fits here fits the extraction prompt.
+CHUNK_MAX_TOKENS = 1024
+
+# Merge undersized sections with their siblings under the same parent. Off
+# means more, smaller chunks and more extraction calls.
+CHUNK_MERGE_PEERS = True
+
+# --- Card volume ----------------------------------------------------------
+
+# More cues than paragraphs: L1 is one fact per card, L2 is for the facts a
+# cue cannot carry. Values: Density.FEW | BALANCED | MORE, or a plain int.
+L1_DENSITY: Density | int = Density.MORE
+L2_DENSITY: Density | int = Density.BALANCED
+
+

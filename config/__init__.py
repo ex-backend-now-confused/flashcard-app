@@ -1,7 +1,11 @@
 """Project settings."""
 
 from config.settings import (
+    CHUNK_MAX_TOKENS,
+    CHUNK_MERGE_PEERS,
     EXTRACTION_MODEL,
+    L1_DENSITY,
+    L2_DENSITY,
     OCR_BACKEND,
     OCR_LANGUAGES,
     OCR_MODEL_SIZE,
@@ -9,13 +13,25 @@ from config.settings import (
     PARSE_WITH_OCR,
     TOKENIZER_MODEL,
 )
+from config.density import Density, ceiling_of_cards_for
+from config.validation import ConfigError, validate
+
+validate()
 
 __all__ = [
+    "CHUNK_MAX_TOKENS",
+    "CHUNK_MERGE_PEERS",
+    "ConfigError",
+    "Density",
     "EXTRACTION_MODEL",
+    "L1_DENSITY",
+    "L2_DENSITY",
     "OCR_BACKEND",
     "OCR_LANGUAGES",
     "OCR_MODEL_SIZE",
     "PARSE_TABLE_STRUCTURE",
     "PARSE_WITH_OCR",
     "TOKENIZER_MODEL",
+    "ceiling_of_cards_for",
+    "validate",
 ]
