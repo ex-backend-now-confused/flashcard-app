@@ -106,8 +106,21 @@ def _warm() -> None:
         )
 
 
+def _import_parser_packages() -> None:
+    """Import docling once, on this thread, before any other thread can.
+
+    docling_core imports itself circularly. That resolves correctly when one
+    thread does it, and raises ImportError for a partially initialised module
+    when two threads do it at the same time. Doing it here, before the server
+    accepts requests, means every later import is a sys.modules lookup.
+    """
+    import docling.datamodel.base_models  # noqa: F401
+    import docling.document_converter  # noqa: F401
+    import docling_core.transforms.chunker.hybrid_chunker  # noqa: F401
+
+
 def start() -> None:
-    """Begin warming, and return immediately."""
-    # The thread runs _warm() alongside the server. daemon=True lets the
-    # process exit without waiting for a download to finish.
+    """Import what the parsers need, then download their models in a thread."""
+    _import_parser_packages()
+    # daemon=True lets the process exit without waiting for a download.
     threading.Thread(target=_warm, name="warmup", daemon=True).start()
