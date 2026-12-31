@@ -20,6 +20,10 @@ _STYLE = """
   .card { border: 1px solid #ddd; border-radius: 4px; padding: .75rem; margin: .75rem 0; }
   .q { font-weight: 600; }
   pre { white-space: pre-wrap; background: #fafafa; border: 1px solid #ddd; padding: .75rem; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid #ddd; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f6f6f6; }
+  .num { text-align: right; white-space: nowrap; }
 """
 
 _NAV = '<nav><a href="/">cards</a><a href="/parse">parsing probe</a><a href="/health">health</a></nav>'
