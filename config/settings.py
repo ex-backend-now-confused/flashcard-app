@@ -51,6 +51,11 @@ CHUNK_MAX_TOKENS = 1024
 # means more, smaller chunks and more extraction calls.
 CHUNK_MERGE_PEERS = True
 
+# A chunk below this is folded into its neighbour. Fragments with no heading
+# above them - a page number, a cell marker - survive CHUNK_MERGE_PEERS,
+# which only merges siblings, and would otherwise each cost one call.
+CHUNK_MIN_TOKENS = 50
+
 # --- Card volume ----------------------------------------------------------
 
 # More cues than paragraphs: L1 is one fact per card, L2 is for the facts a

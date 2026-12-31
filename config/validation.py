@@ -24,6 +24,7 @@ def validate() -> None:
     _check("OCR_MODEL_SIZE", settings.OCR_MODEL_SIZE in OCR_MODEL_SIZES, sorted(OCR_MODEL_SIZES))
     _check("OCR_LANGUAGES", bool(settings.OCR_LANGUAGES), "at least one language")
     _check("CHUNK_MAX_TOKENS", _positive_int(settings.CHUNK_MAX_TOKENS), "a positive integer")
+    _check("CHUNK_MIN_TOKENS", _positive_int(settings.CHUNK_MIN_TOKENS), "a positive integer")
     _check("CHUNK_MERGE_PEERS", isinstance(settings.CHUNK_MERGE_PEERS, bool), "true or false")
     _check("L1_DENSITY", _density(settings.L1_DENSITY), "a Density or a count of 0 or more")
     _check("L2_DENSITY", _density(settings.L2_DENSITY), "a Density or a count of 0 or more")

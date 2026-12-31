@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import time
 
-from config import CHUNK_MAX_TOKENS, CHUNK_MERGE_PEERS, TOKENIZER_MODEL
+from config import (
+    CHUNK_MAX_TOKENS,
+    CHUNK_MERGE_PEERS,
+    CHUNK_MIN_TOKENS,
+    TOKENIZER_MODEL,
+)
 from chunking.chunker_base import Chunk, ChunkedDocument, Chunker, ChunkerError
 from parsing import ParsedDocument
 
@@ -69,6 +74,7 @@ class DoclingHybridChunker(Chunker):
                         pages=_pages_of(raw),
                     )
                 )
+            chunks, merged = _merge_undersized(chunks, tokenizer.count_tokens)
         except Exception as exc:
             raise ChunkerError(f"could not chunk {parsed.source_name}: {exc}") from exc
 
@@ -77,7 +83,65 @@ class DoclingHybridChunker(Chunker):
             chunks=chunks,
             chunker=self.name,
             seconds=time.perf_counter() - started,
+            merged=merged,
         )
+
+
+def _merge_undersized(chunks: list[Chunk], count_tokens) -> tuple[list[Chunk], int]:
+    """Fold chunks below CHUNK_MIN_TOKENS into their neighbour.
+
+    A fragment too small to make a card still costs a full extraction call,
+    and inflates the denominator of any per-chunk measurement. Forward by
+    default; the last chunk has no next one, so it folds backward.
+
+    Headings and pages are unioned, order preserved, because the fragment
+    usually has neither and the neighbour usually has both.
+
+    Returns the chunks, re-indexed, and how many were merged away.
+    """
+    kept: list[Chunk] = []
+    carried: Chunk | None = None  # an undersized chunk waiting for a neighbour
+    merged = 0
+
+    for chunk in chunks:
+        if carried is not None:
+            chunk = _join(carried, chunk, count_tokens)
+            carried = None
+            merged += 1
+        if chunk.tokens < CHUNK_MIN_TOKENS:
+            carried = chunk
+            continue
+        kept.append(chunk)
+
+    if carried is not None:  # trailing fragment: fold into the previous chunk
+        if kept:
+            kept[-1] = _join(kept[-1], carried, count_tokens)
+            merged += 1
+        else:
+            kept.append(carried)  # the whole document is one small chunk
+
+    for position, chunk in enumerate(kept):
+        chunk.index = position
+    return kept, merged
+
+
+def _join(first: Chunk, second: Chunk, count_tokens) -> Chunk:
+    """One chunk from two, in document order, with their metadata unioned."""
+    text = f"{first.text}\n\n{second.text}"
+    return Chunk(
+        text=text,
+        tokens=count_tokens(text),
+        index=first.index,
+        headings=_union(first.headings, second.headings),
+        pages=sorted(set(first.pages) | set(second.pages)),
+    )
+
+
+def _union(first: list[str], second: list[str]) -> list[str]:
+    """Both lists, in order, without repeats."""
+    out = list(first)
+    out.extend(h for h in second if h not in out)
+    return out
 
 
 def _pages_of(raw) -> list[int]:

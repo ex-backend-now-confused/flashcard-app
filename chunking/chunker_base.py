@@ -47,6 +47,7 @@ class ChunkedDocument:
     chunks: list[Chunk]
     chunker: str
     seconds: float
+    merged: int = 0  # chunks merged into a neighbour for being too small
 
     @property
     def token_range(self) -> tuple[int, int]:

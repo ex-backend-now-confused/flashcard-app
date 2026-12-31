@@ -68,7 +68,9 @@ def _chunk_block(chunked: ChunkedDocument, max_tokens: int) -> str:
     summary = (
         f'<p class="stat">{chunked.chunker} in {chunked.seconds:.2f}s — '
         f"<strong>{len(chunked.chunks)} chunks</strong> at a budget of "
-        f"{max_tokens} tokens, {low}–{high} tokens each.</p>"
+        f"{max_tokens} tokens, {low}–{high} tokens each"
+        + (f", {chunked.merged} merged as too small" if chunked.merged else "")
+        + ".</p>"
     )
     rows = "".join(
         f'<tr><td class="num">{c.index}</td>'

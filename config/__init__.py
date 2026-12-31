@@ -3,6 +3,7 @@
 from config.settings import (
     CHUNK_MAX_TOKENS,
     CHUNK_MERGE_PEERS,
+    CHUNK_MIN_TOKENS,
     EXTRACTION_MODEL,
     L1_DENSITY,
     L2_DENSITY,
@@ -21,6 +22,7 @@ validate()
 __all__ = [
     "CHUNK_MAX_TOKENS",
     "CHUNK_MERGE_PEERS",
+    "CHUNK_MIN_TOKENS",
     "ConfigError",
     "Density",
     "EXTRACTION_MODEL",
