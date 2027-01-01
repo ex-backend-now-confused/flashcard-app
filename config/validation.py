@@ -21,6 +21,7 @@ class ConfigError(ValueError):
 
 def validate() -> None:
     """Check every constrained setting. Raises on the first bad one."""
+    _check("EXTRACTION_WORKERS", _positive_int(settings.EXTRACTION_WORKERS), "a positive integer")
     _check("LLM_PROVIDER", settings.LLM_PROVIDER in LLM_PROVIDERS, sorted(LLM_PROVIDERS))
     _check("LLM_TEMPERATURE", 0.0 <= settings.LLM_TEMPERATURE <= 2.0, "between 0 and 2")
     _check("LLM_TIMEOUT_SECONDS", _positive_int(settings.LLM_TIMEOUT_SECONDS), "a positive integer")

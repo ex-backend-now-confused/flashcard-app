@@ -7,9 +7,11 @@ are in MIGRATION.md's backlog with the trigger that should add them.
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from chunking import Chunk
+from config import EXTRACTION_WORKERS
 from extraction.dedup import dedup
 from extraction.dispatch_to_builder import builder_for
 from llm import LLMClient, LLMError
@@ -36,9 +38,12 @@ class ExtractedCards:
 class CardExtractor:
     """Turns chunks into cards with one model and one prompt level."""
 
-    def __init__(self, client: LLMClient, level: int) -> None:
+    def __init__(
+        self, client: LLMClient, level: int, workers: int | None = None
+    ) -> None:
         self.client = client
         self.builder = builder_for(level)
+        self.workers = workers or EXTRACTION_WORKERS
 
     def from_chunk(self, chunk: Chunk) -> ExtractedCards:
         """One chunk, one call."""
@@ -61,15 +66,27 @@ class CardExtractor:
         )
 
     def from_chunks(self, chunks: list[Chunk]) -> ExtractedCards:
-        """Every chunk, one call each, results concatenated."""
+        """Every chunk, one call each, run in parallel.
+
+        map() yields results in the order the chunks were given, not the
+        order the calls finished, so the same document always produces the
+        same card order.
+        """
         total = ExtractedCards(
             level=self.builder.level, prompt_version=self.builder.version
         )
-        for chunk in chunks:
-            extracted = self.from_chunk(chunk)
-            total.cards.extend(extracted.cards)
-            total.input_tokens += extracted.input_tokens
-            total.output_tokens += extracted.output_tokens
-            total.seconds += extracted.seconds
+        if not chunks:
+            return total
+
+        started = time.perf_counter()
+        with ThreadPoolExecutor(max_workers=self.workers) as pool:
+            for extracted in pool.map(self.from_chunk, chunks):
+                total.cards.extend(extracted.cards)
+                total.input_tokens += extracted.input_tokens
+                total.output_tokens += extracted.output_tokens
+
+        # Wall-clock, not the sum of the calls: with workers > 1 the calls
+        # overlap, so adding them up would overstate the wait.
+        total.seconds = time.perf_counter() - started
         total.cards, total.duplicates = dedup(total.cards)
         return total

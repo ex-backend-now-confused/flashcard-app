@@ -27,6 +27,17 @@ LLM_MAX_RETRIES = 3
 # can hang indefinitely, and each retry hangs again.
 LLM_TIMEOUT_SECONDS = 60
 
+# Chunks extracted at the same time. The work is waiting on the network, so
+# more threads means more throughput until the provider's rate limit, past
+# which the extra threads only produce retries. 1 runs them one at a time.
+#
+# Measured on 30 chunks: 8 workers 35s, 15 workers 20s, 20 workers 16-20s,
+# 30 workers 14s twice. 30 workers runs every chunk at once, so 14s is one
+# call's latency and the floor. No rate limit appeared at 30 concurrent
+# calls. 20 takes most of the gain and leaves room for a second document
+# being extracted at the same time.
+EXTRACTION_WORKERS = 20
+
 # Whose tokenizer counts text length. Models split text differently, so a
 # count only holds for the model it was counted with.
 TOKENIZER_MODEL = "gpt-4o-mini"

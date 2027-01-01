@@ -48,6 +48,12 @@ class OpenAIClient(LLMClient):
         return self._chat
 
     def structured(self, system: str, user: str, schema: type[T]) -> Completion:
+        # Called from several threads at once when extraction runs in
+        # parallel. The runnable is built per call and holds no state; the
+        # ChatOpenAI underneath wraps an httpx client, which is built for
+        # concurrent use. Two threads racing to build the first ChatOpenAI
+        # both succeed and one instance is discarded.
+        #
         # include_raw keeps the AIMessage alongside the parsed model, which is
         # the only place token usage is reported.
         runnable = self._get_chat().with_structured_output(
