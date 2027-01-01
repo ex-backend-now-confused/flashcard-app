@@ -13,6 +13,20 @@ from config.density import Density
 
 EXTRACTION_MODEL = "gpt-4.1-mini"
 
+# Which adapter serves EXTRACTION_MODEL: openai | local.
+LLM_PROVIDER = "openai"
+
+# 0 asks for the most repeatable reply the provider will give. It is not
+# determinism; the same prompt can still return different cards.
+LLM_TEMPERATURE = 0.0
+
+# Transient failures the SDK retries before giving up: rate limits, timeouts.
+LLM_MAX_RETRIES = 3
+
+# Seconds one call may take before it is abandoned. Without this a request
+# can hang indefinitely, and each retry hangs again.
+LLM_TIMEOUT_SECONDS = 60
+
 # Whose tokenizer counts text length. Models split text differently, so a
 # count only holds for the model it was counted with.
 TOKENIZER_MODEL = "gpt-4o-mini"

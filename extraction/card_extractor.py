@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass, field
 
 from chunking import Chunk
+from extraction.dedup import dedup
 from extraction.dispatch_to_builder import builder_for
 from llm import LLMClient, LLMError
 from schema import CardBase
@@ -29,6 +30,7 @@ class ExtractedCards:
     input_tokens: int = 0
     output_tokens: int = 0
     seconds: float = 0.0
+    duplicates: int = 0  # cards dropped for repeating an earlier one
 
 
 class CardExtractor:
@@ -69,4 +71,5 @@ class CardExtractor:
             total.input_tokens += extracted.input_tokens
             total.output_tokens += extracted.output_tokens
             total.seconds += extracted.seconds
+        total.cards, total.duplicates = dedup(total.cards)
         return total

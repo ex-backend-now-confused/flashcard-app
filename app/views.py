@@ -29,6 +29,11 @@ _STYLE = """
 _NAV = '<nav><a href="/">cards</a><a href="/parse">parsing probe</a><a href="/health">health</a></nav>'
 
 
+def plural(count: int, noun: str) -> str:
+    """'1 chunk', '2 chunks'. Only for nouns that take a plain -s."""
+    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
+
+
 def page(title: str, body: str) -> str:
     """A complete HTML page. `body` is trusted markup; escape() anything from a user."""
     return (

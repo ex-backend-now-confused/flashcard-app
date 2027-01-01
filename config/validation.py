@@ -12,6 +12,7 @@ from config.density import Density
 
 OCR_BACKENDS = {"onnxruntime", "openvino", "paddle", "torch"}
 OCR_MODEL_SIZES = {"tiny", "small", "medium"}
+LLM_PROVIDERS = {"openai", "local"}
 
 
 class ConfigError(ValueError):
@@ -20,6 +21,10 @@ class ConfigError(ValueError):
 
 def validate() -> None:
     """Check every constrained setting. Raises on the first bad one."""
+    _check("LLM_PROVIDER", settings.LLM_PROVIDER in LLM_PROVIDERS, sorted(LLM_PROVIDERS))
+    _check("LLM_TEMPERATURE", 0.0 <= settings.LLM_TEMPERATURE <= 2.0, "between 0 and 2")
+    _check("LLM_TIMEOUT_SECONDS", _positive_int(settings.LLM_TIMEOUT_SECONDS), "a positive integer")
+    _check("LLM_MAX_RETRIES", isinstance(settings.LLM_MAX_RETRIES, int) and settings.LLM_MAX_RETRIES >= 0, "zero or more")
     _check("OCR_BACKEND", settings.OCR_BACKEND in OCR_BACKENDS, sorted(OCR_BACKENDS))
     _check("OCR_MODEL_SIZE", settings.OCR_MODEL_SIZE in OCR_MODEL_SIZES, sorted(OCR_MODEL_SIZES))
     _check("OCR_LANGUAGES", bool(settings.OCR_LANGUAGES), "at least one language")

@@ -15,7 +15,7 @@ from pathlib import Path
 from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import HTMLResponse
 
-from app.views import page
+from app.views import page, plural
 from chunking import ChunkedDocument, ChunkerError, chunk
 from config import CHUNK_MAX_TOKENS
 from parsing import ParsedDocument, ParserError, parse, supported_suffixes
@@ -67,7 +67,7 @@ def _chunk_block(chunked: ChunkedDocument, max_tokens: int) -> str:
     low, high = chunked.token_range
     summary = (
         f'<p class="stat">{chunked.chunker} in {chunked.seconds:.2f}s — '
-        f"<strong>{len(chunked.chunks)} chunks</strong> at a budget of "
+        f"<strong>{plural(len(chunked.chunks), 'chunk')}</strong> at a budget of "
         f"{max_tokens} tokens, {low}–{high} tokens each"
         + (f", {chunked.merged} merged as too small" if chunked.merged else "")
         + ".</p>"

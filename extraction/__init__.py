@@ -8,6 +8,7 @@
 """
 
 from extraction.card_extractor import CardExtractor, ExtractedCards, ExtractionError
+from extraction.dedup import card_id, dedup
 from extraction.dispatch_to_builder import BUILDERS, builder_for
 from extraction.l1_prompt_builder import L1PromptBuilder
 from extraction.l2_prompt_builder import L2PromptBuilder
@@ -25,4 +26,6 @@ __all__ = [
     "PromptBuilder",
     "SHARED_RULES",
     "builder_for",
+    "card_id",
+    "dedup",
 ]

@@ -22,3 +22,7 @@ docling-slim[convert-core,feat-chunking,models-local,feat-ocr-rapidocr-onnx,form
 # The token counter the chunker budgets with. Matches the extraction model, so
 # a chunk that fits here fits the prompt.
 tiktoken>=0.8
+
+# The OpenAI adapter. with_structured_output(method="json_schema") is
+# enforced by the provider, so a reply either matches the schema or fails.
+langchain-openai>=1.7
