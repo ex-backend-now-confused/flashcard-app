@@ -13,7 +13,12 @@ from extraction.dispatch_to_builder import BUILDERS, builder_for
 from extraction.l1_prompt_builder import L1PromptBuilder
 from extraction.l2_prompt_builder import L2PromptBuilder
 from extraction.prompt import Prompt
-from extraction.prompt_builder_base import SHARED_RULES, PromptBuilder
+from extraction.prompt_builder_base import (
+    CARD_WRITING_OBJECTIVE,
+    SHARED_DO_RULES_FOR_CARDS,
+    SHARED_DONT_RULES_FOR_CARDS,
+    PromptBuilder,
+)
 
 __all__ = [
     "BUILDERS",
@@ -24,7 +29,9 @@ __all__ = [
     "L2PromptBuilder",
     "Prompt",
     "PromptBuilder",
-    "SHARED_RULES",
+    "CARD_WRITING_OBJECTIVE",
+    "SHARED_DO_RULES_FOR_CARDS",
+    "SHARED_DONT_RULES_FOR_CARDS",
     "builder_for",
     "card_id",
     "dedup",

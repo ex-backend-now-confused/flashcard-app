@@ -45,3 +45,11 @@ uvicorn app.main:app --reload
 `stub` is in the response on purpose: a caller can tell whether it got real
 work or placeholder text, and it stops being true by changing one line rather
 than by someone remembering to.
+
+## Documentation
+
+- `docs/high-level-design.md` — what the system is, how it is shaped, and why
+- `docs/low-level-design.md` — each package, what it guarantees, decisions inside it
+- `docs/open-questions.md` — values chosen without evidence, and what would settle them
+- `docs/experiments.md` — what was tried and dropped
+- `MIGRATION.md` — what came across from the earlier pipeline, and what did not

@@ -9,9 +9,17 @@ each. A question leaves this file when there is a number behind it.
 
 **Current value:** 1024, which is ~4000 characters.
 
-**Why that number:** it matches the previous default — the earlier pipeline
-split at 4000 characters for the same card levels. Carrying it over keeps the
-comparison honest, but it is inherited, not measured.
+**Raised to 2048 and put back (2027-01-02).** The reason for raising it was
+that a short chunk could not supply the ten cards its ceiling allowed, and
+appeared to pad with questions about the document. ⚠ **Raising it changed
+nothing measurable** — the test document produced 66 chunks at both values,
+because its sections are all under 1024 and the budget only splits chunks
+that exceed it. The real fix was a ceiling proportional to chunk size
+(`L1_TOKENS_PER_CARD`), after which 1024 is enough for a full chunk to reach
+the ceiling of ten.
+
+**Why 1024 in the first place:** it matched the previous pipeline, which
+split at 4000 characters for the same card levels. Inherited, not measured.
 
 **The trade-off:**
 
@@ -49,3 +57,51 @@ down.
 ⚠ **Card count is not the thing to tune here.** That is `L1_DENSITY` and
 `L2_DENSITY` in `config/settings.py`, which limit cards per chunk directly.
 Using chunk size to control card volume changes two things at once.
+
+---
+
+## How many cards should one chunk yield?
+
+**Current values:** L1 up to 10, one per 100 tokens. L2 up to 5, one per 150.
+
+**How they were reached.** A flat ceiling of 10 was applied to every chunk,
+and chunks in one document ranged from 74 to 1019 tokens.
+
+**Why they vary so much, and why the budget cannot fix it.** The chunker
+merges a small section only with its siblings under the same parent, never
+across parents. A short section whose neighbours sit under different
+headings therefore stays short, however large `CHUNK_MAX_TOKENS` is. Raising
+the budget from 1024 to 2048 produced the same 66 chunks for that reason:
+the budget only splits chunks that exceed it, and none did.
+
+So chunk size is set by the document's heading structure, not by the
+setting. A ceiling expressed as a flat number assumes chunks are uniform,
+and they are not — a two-sentence chunk cannot supply ten facts, and the
+output suggested it filled the gap with questions about the document itself.
+A ceiling proportional to chunk size removed the mismatch.
+
+⚠ **The divisors are guesses.** 100 and 150 were chosen because an L2 card
+covers more text than an L1 card, not from any measurement of how much text
+a good card actually needs.
+
+**What would settle it:** score coverage per chunk at several divisors. If
+coverage holds as the divisor rises, the cards were redundant; if it falls,
+the lower divisor was right.
+
+---
+
+## How many workers?
+
+**Current value:** 20.
+
+**Measured** on 30 chunks, two runs each: 8 workers 35s, 15 workers 20s,
+20 workers 16-20s, 30 workers 14s twice. At 30 workers every chunk runs at
+once, so 14s is one call's latency and the floor. No rate limit appeared at
+30 concurrent calls.
+
+**Why 20 rather than 30:** the test was one document, one level, one user.
+Production means both levels and possibly two people at once, and a rate
+limit turns extra workers into retries.
+
+⚠ **The ceiling is unknown** — nothing throttled at 30, so it is somewhere
+above that.

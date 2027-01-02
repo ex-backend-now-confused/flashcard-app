@@ -152,6 +152,99 @@ a migration that improves as it goes is a rewrite, and a rewrite misses dates.
 
 ## Backlog — ideas noticed while migrating, not acted on
 
+### Card quality — what is wrong, what was tried, what is left
+
+⚠ **The defect:** cards about the document rather than its subject — reading
+time, file names, "the purpose of the document titled…", how the writing is
+organised. ⭐ **Grounded, accurate, answerable, and useless.** A grounding
+check scores them correct, so the measurement that exists cannot see them.
+
+**What was tried, all on the same 10 chunks, measured as cards per chunk:**
+
+| change to the prompt | per chunk |
+| --- | --- |
+| the ceiling stated as "write at most N cards" | 9.1 |
+| "write each card for someone who never sees this document" | 8.7 |
+| "no questions about the document itself or its structure" | 8.3 |
+| the role amended, plus four rejected examples with reasons and three accepted | 7.8 |
+
+⚠ **None of it moved the defect.** The same input produced 21 to 26 cards on
+repeat runs, so a drift from 9.1 to 7.8 is inside the noise, and
+document-specific questions were still present in every version. **Four
+wordings of a behavioural constraint changed nothing measurable**, which is
+the third time this has happened after the field-description finding and the
+injection study.
+
+⚠ **The few-shot attempt failed in its own way:** the model reproduced one of
+the accepted examples word for word in its output. Accepted examples were
+removed; rejected ones kept, because there is nothing to copy from a
+negative.
+
+⭐⭐ **What did work was not a prompt change: 9.1 cards per chunk to 3.5**,
+and most of the output became questions about the subject rather than about
+the document. Two changes, landed together:
+
+- **A ceiling proportional to chunk size.** Chunks ranged from 74 to 1019
+  tokens and every one was given the same ceiling of ten, so a two-sentence
+  chunk was asked for ten cards and filled the gap with what it had — its
+  own headings and structure. `L1_TOKENS_PER_CARD` and
+  `L2_TOKENS_PER_CARD` scale the ceiling with the text available.
+- **The heading path was being sent twice.** `Chunk.text` is already
+  contextualized with it, and the user message prefixed it again — putting
+  document structure at the top of the message, twice, while the rules
+  asked for no questions about structure.
+
+⚠ **Attribution is unavailable**: both landed in the same run. Given the
+size of the move, not worth bisecting.
+
+⚠ **The remaining failure is bounded rather than gone.** A front-matter
+chunk still produces a card or two, but its ceiling is now one or two rather
+than ten. A filter would catch roughly two cards in thirty-five, which is a
+different trade from catching twenty in ninety.
+
+⚠ **The new risk is the opposite one.** 3.5 cards per chunk may be
+under-covering, and a missing card leaves no trace in the output. Per-chunk
+coverage is the measure that would see it, and it should come before the
+divisors are tuned again.
+
+**Still to try, in this order, cheapest first:**
+
+1. ☑ **Few-shot with real rejects** *(done)* — free, rides in the same call.
+2. ☐ **A deterministic neutrality filter** — drop cards naming a file path,
+   a section or row reference, or "this document / the text". ~20 lines,
+   gives `not_neutral` as a count beside `duplicates`, so a prompt change
+   can be judged by a number instead of by reading ten cards. ⚠ Will miss
+   "What is the estimated reading time?", which names nothing.
+3. ☐ **An LLM judge for neutrality** — catches what rules miss, costs a call
+   per card, and needs its own TPR/TNR against my labels before it is
+   trusted, like the grounding judge.
+
+⭐ **Chain-of-thought was considered and rejected:** the output is a schema
+with no field for reasoning, so it needs a scratchpad or a second call — and
+the failure is not a reasoning failure. Structured prompting likewise: the
+prompt is twelve lines, nothing is getting lost in it.
+
+### Dedup catches exact repeats only
+
+`card_id` is a hash of question and topic, so it never collides on two cards
+that say the same thing in different words. A 66-chunk document removed
+zero. Real deduplication needs embeddings or a judge.
+
+### Card checks the eval suite needs
+
+Beyond the two metrics above. None built.
+
+- **Neutral** — the card teaches the subject, not the document. The defect
+  above, as a number.
+- **Self-contained** — answerable by someone who has not read the source.
+- **Readable** — a question that is one question, an answer that answers it.
+- **Coverage of the section** — do the cards from one chunk cover what that
+  chunk is about, or one corner of it?
+- **Level correct** — an L2 card needs its paragraph; an L1 answer is not a
+  truncated paragraph.
+- **Duplicate across chunks** — already handled by `card_id`, but the count
+  is worth tracking as a signal about chunk overlap.
+
 ### Deferred from the first extraction build, deliberately
 
 Neither belongs in the version that proves the chain works. Both are real
