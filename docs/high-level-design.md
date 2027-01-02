@@ -93,6 +93,12 @@ cards are any good.
 **Not in scope yet.** Storing cards, scheduling review, accounts, and export
 to other tools. The application holds nothing between requests.
 
+**Planned: a code track.** Cards about code, separate from levels 1 and 2
+rather than mixed into them. Docling can split a code block by syntax rather
+than by token count, giving one chunk per function or class with its name and
+docstring attached — which is a card unit. `low-level-design.md` has the
+detail.
+
 **Known limits.**
 
 - A long document is many sequential model calls, so a large upload can

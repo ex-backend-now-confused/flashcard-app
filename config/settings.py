@@ -69,6 +69,11 @@ CHUNK_MERGE_PEERS = True
 # above them survive CHUNK_MERGE_PEERS, which only merges siblings.
 CHUNK_MIN_TOKENS = 50
 
+# A chunk ending inside an unclosed code fence is merged forward until the
+# fence closes, so a code block is not split in half. The merged chunk may
+# exceed CHUNK_MAX_TOKENS by up to this multiple before merging stops.
+CHUNK_FENCE_MERGE_LIMIT = 3
+
 # --- Card volume ----------------------------------------------------------
 
 # Cards one chunk may yield. Fewer for L2: a paragraph card is for the ideas

@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 
 from config import (
+    CHUNK_FENCE_MERGE_LIMIT,
     CHUNK_MAX_TOKENS,
     CHUNK_MERGE_PEERS,
     CHUNK_MIN_TOKENS,
@@ -74,6 +75,7 @@ class DoclingHybridChunker(Chunker):
                         pages=_pages_of(raw),
                     )
                 )
+            chunks = _close_open_fences(chunks, tokenizer.count_tokens, budget)
             chunks, merged = _merge_undersized(chunks, tokenizer.count_tokens)
         except Exception as exc:
             raise ChunkerError(f"could not chunk {parsed.source_name}: {exc}") from exc
@@ -85,6 +87,42 @@ class DoclingHybridChunker(Chunker):
             seconds=time.perf_counter() - started,
             merged=merged,
         )
+
+
+def _has_open_fence(text: str) -> bool:
+    """Whether a code fence is opened in this text and not closed."""
+    return text.count("```") % 2 == 1
+
+
+def _close_open_fences(
+    chunks: list[Chunk], count_tokens, budget: int
+) -> list[Chunk]:
+    """Merge a chunk that ends mid-code-block into the chunks that follow.
+
+    The splitter treats a fence as ordinary text, so a long code block can be
+    cut in half and neither half is runnable or explainable. Merging stops at
+    CHUNK_FENCE_MERGE_LIMIT times the budget, so one very large block cannot
+    swallow the rest of the document.
+    """
+    ceiling = budget * CHUNK_FENCE_MERGE_LIMIT
+    kept: list[Chunk] = []
+    pending: Chunk | None = None
+
+    for chunk in chunks:
+        if pending is not None:
+            chunk = _join(pending, chunk, count_tokens)
+            pending = None
+        if _has_open_fence(chunk.text) and chunk.tokens < ceiling:
+            pending = chunk
+            continue
+        kept.append(chunk)
+
+    if pending is not None:  # fence never closed, or the ceiling was reached
+        kept.append(pending)
+
+    for position, chunk in enumerate(kept):
+        chunk.index = position
+    return kept
 
 
 def _merge_undersized(chunks: list[Chunk], count_tokens) -> tuple[list[Chunk], int]:

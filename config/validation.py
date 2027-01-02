@@ -31,6 +31,7 @@ def validate() -> None:
     _check("OCR_LANGUAGES", bool(settings.OCR_LANGUAGES), "at least one language")
     _check("CHUNK_MAX_TOKENS", _positive_int(settings.CHUNK_MAX_TOKENS), "a positive integer")
     _check("CHUNK_MIN_TOKENS", _positive_int(settings.CHUNK_MIN_TOKENS), "a positive integer")
+    _check("CHUNK_FENCE_MERGE_LIMIT", _positive_int(settings.CHUNK_FENCE_MERGE_LIMIT), "a positive integer")
     _check("CHUNK_MERGE_PEERS", isinstance(settings.CHUNK_MERGE_PEERS, bool), "true or false")
     _check("L1_TOKENS_PER_CARD", _positive_int(settings.L1_TOKENS_PER_CARD), "a positive integer")
     _check("L2_TOKENS_PER_CARD", _positive_int(settings.L2_TOKENS_PER_CARD), "a positive integer")

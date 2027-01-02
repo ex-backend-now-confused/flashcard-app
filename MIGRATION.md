@@ -224,6 +224,35 @@ with no field for reasoning, so it needs a scratchpad or a second call — and
 the failure is not a reasoning failure. Structured prompting likewise: the
 prompt is twelve lines, nothing is getting lost in it.
 
+### A code track, separate from levels 1 and 2
+
+Cards about code, fed by code-aware chunks. Docling's
+`code_chunking_strategy` splits a code block by syntax and returns one chunk
+per function or class with its name and docstring. ⭐ **That is a card unit
+levels 1 and 2 cannot express** — a question about a function is not a
+shallower or deeper version of a question about prose.
+
+⚠ **Not a revival of L3.** L3 was a synthesis card that happened to carry
+code fences. This is a separate track with its own prompt builder, fed by
+different chunks.
+
+⚠ **Turning the strategy on changes every `chunk_id` for documents
+containing code**, so it invalidates earlier measurements and wants a
+before/after rather than a quiet switch.
+
+⭐⭐ **Measured on the motivating document** — a 93 KB technical write-up on
+the Model Context Protocol, 66 chunks: **48 of them contain a code fence,
+73%.** On material like this the code track is not an occasional case, it is
+most of the document. Every one of those blocks currently becomes a prose
+question about what the code illustrates, and never a question about the
+code itself.
+
+☑ **Already in place:** `_close_open_fences()` stops a block being split in
+half, which holds whether or not the code track is ever built. ⚠ **It
+changed nothing on that document** — 66 chunks before and after, no split
+fences, so it is insurance against documents where the splitter does cut a
+block, not a repair.
+
 ### Dedup catches exact repeats only
 
 `card_id` is a hash of question and topic, so it never collides on two cards

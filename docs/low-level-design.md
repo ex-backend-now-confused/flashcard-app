@@ -86,6 +86,34 @@ as `ChunkedDocument.merged`.
 
 **`ChunkedDocument.seconds` is wall-clock.**
 
+**`_close_open_fences()` runs before the undersized merge.** The splitter
+treats a code fence as ordinary text, so a long block can be cut in half and
+neither half is runnable or explainable. A chunk ending with an odd number of
+fences is merged forward until the fence closes, stopping at
+`CHUNK_FENCE_MERGE_LIMIT` times the budget so one large block cannot swallow
+the document.
+
+### Planned: code-aware chunking and a code track
+
+`HierarchicalChunker` takes a `code_chunking_strategy`, unused today.
+`StandardCodeChunkingStrategy` splits a code item by syntax rather than by
+token count, with language-aware chunkers for C, Java, JavaScript, Python and
+TypeScript. It emits `CodeChunk`s typed `function`, `method`, `class`,
+`preamble` or `code_block`, carrying `part_name`, `docstring`, `start_line`,
+`end_line`, `end_line_signature` and `sha256`.
+
+One chunk per function, with its name and docstring, is a card unit: "what
+does this function do" rather than "what does this section say". That is a
+third prompt builder behind `PromptBuilder` and a third entry in the dispatch
+dict — levels 1 and 2 are unchanged, because code questions are a different
+kind of question rather than a deeper one.
+
+⚠ **Enabling it is not free.** Chunk boundaries, counts and every `chunk_id`
+change for any document containing code, so anything measured before it no
+longer applies. It also needs a language tag on the fence: an unlabelled
+block falls back to one whole-block chunk, and only those five languages have
+a real chunker.
+
 ⚠ **Chunk size is set by the document's headings, not by `CHUNK_MAX_TOKENS`.**
 The budget only splits chunks that exceed it, and a small section merges only
 with siblings. One 93 KB document produced the same 66 chunks at a budget of

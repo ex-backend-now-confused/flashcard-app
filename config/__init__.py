@@ -2,6 +2,7 @@
 
 from config.settings import (
     CHUNK_MAX_TOKENS,
+    CHUNK_FENCE_MERGE_LIMIT,
     CHUNK_MERGE_PEERS,
     CHUNK_MIN_TOKENS,
     EXTRACTION_MODEL,
@@ -28,6 +29,7 @@ validate()
 
 __all__ = [
     "CHUNK_MAX_TOKENS",
+    "CHUNK_FENCE_MERGE_LIMIT",
     "CHUNK_MERGE_PEERS",
     "CHUNK_MIN_TOKENS",
     "ConfigError",
